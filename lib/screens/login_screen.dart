@@ -72,10 +72,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Icon(
-                        Icons.wifi_tethering,
-                        size: 64,
-                        color: AppTheme.primaryColor,
+                      Image.asset(
+                        'assets/logo.png',
+                        height: 64,
                       ),
                       const SizedBox(height: 24),
                       Text(

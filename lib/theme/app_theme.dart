@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
-  static const Color primaryColor = Color(0xFF4F46E5); // Indigo 600
-  static const Color primaryDark = Color(0xFF3730A3);
+  static const Color primaryColor = Color(0xFF0EA5E9); // Sky 500
+  static const Color primaryDark = Color(0xFF0284C7); // Sky 600
   static const Color accentColor = Color(0xFF10B981); // Emerald 500
   static const Color backgroundColor = Color(0xFFF3F4F6); // Gray 100
   static const Color surfaceColor = Colors.white;
@@ -59,7 +59,7 @@ class AppTheme {
         labelStyle: GoogleFonts.inter(color: textSecondary),
         hintStyle: GoogleFonts.inter(color: Colors.grey.shade400),
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: surfaceColor,
         elevation: 2,
         shadowColor: Colors.black.withOpacity(0.05),
