@@ -173,7 +173,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               fontSize: 24,
                             ),
                           ),
-                          const SizedBox(height: 8),
+                          if (data['address'] != null && data['address'].toString().isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8.0, bottom: 4.0),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Icon(Icons.location_on, color: Colors.white70, size: 16),
+                                  const SizedBox(width: 4),
+                                  Flexible(
+                                    child: Text(
+                                      data['address'],
+                                      style: const TextStyle(color: Colors.white70, fontSize: 14),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          const SizedBox(height: 12),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                             decoration: BoxDecoration(
