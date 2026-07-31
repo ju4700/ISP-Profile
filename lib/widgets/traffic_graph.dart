@@ -189,7 +189,8 @@ class _TrafficGraphState extends State<TrafficGraph> {
     }
 
     final double minX = _dataPoints.first.time;
-    final double maxX = _dataPoints.last.time > minX + 60 ? _dataPoints.last.time : minX + 60;
+    // Set exactly 90 seconds width (30 points * 3 sec interval) for a stable, wider X-axis
+    final double maxX = minX + 90;
     
     // Find the absolute highest value currently in the graph
     double highestDataPoint = 1.0; // minimum scale
@@ -262,7 +263,6 @@ class _TrafficGraphState extends State<TrafficGraph> {
             spots: _dataPoints.map((p) => FlSpot(p.time, p.download)).toList(),
             isCurved: true,
             curveSmoothness: 0.35,
-            preventCurveOverShooting: true, // Stops the curve from dipping below 0
             color: downloadColor,
             barWidth: 2.5,
             isStrokeCapRound: true,
@@ -277,7 +277,6 @@ class _TrafficGraphState extends State<TrafficGraph> {
             spots: _dataPoints.map((p) => FlSpot(p.time, p.upload)).toList(),
             isCurved: true,
             curveSmoothness: 0.35,
-            preventCurveOverShooting: true, // Stops the curve from dipping below 0
             color: uploadColor,
             barWidth: 2.5,
             isStrokeCapRound: true,
