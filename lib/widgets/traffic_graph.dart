@@ -99,12 +99,15 @@ class _TrafficGraphState extends State<TrafficGraph> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Header Row: Title & Legend
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            // Header: Title & Legend
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              runSpacing: 12,
               children: [
                 // Left side: Title and LIVE badge
                 Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(Icons.show_chart, color: txColor, size: 20),
                     const SizedBox(width: 8),
@@ -117,7 +120,7 @@ class _TrafficGraphState extends State<TrafficGraph> {
                         letterSpacing: 0.5,
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
@@ -148,12 +151,13 @@ class _TrafficGraphState extends State<TrafficGraph> {
                     ),
                   ],
                 ),
-                // Right side: Legend (TX/RX)
+                // Right side: Legend (Download/Upload)
                 Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    _buildLegendPill('TX', _formatSpeed(_currentDownload), txColor),
+                    _buildLegendPill('Download', _formatSpeed(_currentDownload), txColor),
                     const SizedBox(width: 12),
-                    _buildLegendPill('RX', _formatSpeed(_currentUpload), rxColor),
+                    _buildLegendPill('Upload', _formatSpeed(_currentUpload), rxColor),
                   ],
                 ),
               ],

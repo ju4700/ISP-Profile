@@ -160,12 +160,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       padding: const EdgeInsets.all(24.0),
                       child: Column(
                         children: [
-                          const CircleAvatar(
-                            radius: 40,
-                            backgroundColor: Colors.white24,
-                            child: Icon(Icons.person, size: 40, color: Colors.white),
-                          ),
-                          const SizedBox(height: 16),
                           Text(
                             data['name'] ?? 'Unknown User',
                             style: Theme.of(context).textTheme.displayLarge?.copyWith(
@@ -173,14 +167,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               fontSize: 24,
                             ),
                           ),
+                          if (data['mobile'] != null && data['mobile'].toString().isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8.0),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Icon(Icons.phone, color: Colors.white70, size: 16),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    data['mobile'],
+                                    style: const TextStyle(color: Colors.white70, fontSize: 14),
+                                  ),
+                                ],
+                              ),
+                            ),
                           if (data['address'] != null && data['address'].toString().isNotEmpty)
                             Padding(
                               padding: const EdgeInsets.only(top: 8.0, bottom: 4.0),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Icon(Icons.location_on, color: Colors.white70, size: 16),
-                                  const SizedBox(width: 4),
                                   Flexible(
                                     child: Text(
                                       data['address'],
