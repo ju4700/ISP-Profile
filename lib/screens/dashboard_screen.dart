@@ -162,6 +162,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         children: [
                           Text(
                             data['name'] ?? 'Unknown User',
+                            textAlign: TextAlign.center,
                             style: Theme.of(context).textTheme.displayLarge?.copyWith(
                               color: Colors.white,
                               fontSize: 24,

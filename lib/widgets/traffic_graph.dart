@@ -63,7 +63,7 @@ class _TrafficGraphState extends State<TrafficGraph> {
       // Parse max limit (format: "upload/download" in bps, or just a number, or 0/0)
       double maxLimit = 1.0;
       if (response['data']['maxLimit'] != null) {
-        final limitParts = String(response['data']['maxLimit']).split('/');
+        final limitParts = response['data']['maxLimit'].toString().split('/');
         if (limitParts.length == 2) {
           // Extract just the numbers, handling potential 'M' or 'k' suffixes manually or just parsing the raw string if it's already bps
           String rawDownloadLimit = limitParts[1].replaceAll(RegExp(r'[^0-9.]'), '');
@@ -112,11 +112,6 @@ class _TrafficGraphState extends State<TrafficGraph> {
   @override
   Widget build(BuildContext context) {
     return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-        side: BorderSide(color: Colors.grey.withOpacity(0.2)),
-      ),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -196,7 +191,7 @@ class _TrafficGraphState extends State<TrafficGraph> {
           horizontalInterval: maxY / 4 > 0 ? maxY / 4 : 1,
           getDrawingHorizontalLine: (value) {
             return FlLine(
-              color: Colors.grey.withOpacity(0.15),
+              color: Colors.grey.withValues(alpha: 0.15),
               strokeWidth: 1,
               dashArray: [4, 4], // Dashed line like webapp
             );
@@ -245,7 +240,10 @@ class _TrafficGraphState extends State<TrafficGraph> {
             barWidth: 2.5,
             isStrokeCapRound: true,
             dotData: FlDotData(show: false),
-            belowBarData: BarAreaData(show: false),
+            belowBarData: BarAreaData(
+              show: true,
+              color: downloadColor.withValues(alpha: 0.15),
+            ),
           ),
           // Upload Line (Blue)
           LineChartBarData(
@@ -256,7 +254,10 @@ class _TrafficGraphState extends State<TrafficGraph> {
             barWidth: 2.5,
             isStrokeCapRound: true,
             dotData: FlDotData(show: false),
-            belowBarData: BarAreaData(show: false),
+            belowBarData: BarAreaData(
+              show: true,
+              color: uploadColor.withValues(alpha: 0.15),
+            ),
           ),
         ],
       ),
