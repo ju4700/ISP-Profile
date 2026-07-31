@@ -193,7 +193,7 @@ class _TrafficGraphState extends State<TrafficGraph> {
             return FlLine(
               color: Colors.grey.withValues(alpha: 0.15),
               strokeWidth: 1,
-              dashArray: [4, 4], // Dashed line like webapp
+              dashArray: [4, 4],
             );
           },
         ),
@@ -220,7 +220,11 @@ class _TrafficGraphState extends State<TrafficGraph> {
                   padding: const EdgeInsets.only(right: 8.0),
                   child: Text(
                     label,
-                    style: TextStyle(color: Colors.grey.shade400, fontSize: 10),
+                    style: TextStyle(
+                      color: Colors.grey.shade400,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                    ),
                     textAlign: TextAlign.right,
                   ),
                 );
