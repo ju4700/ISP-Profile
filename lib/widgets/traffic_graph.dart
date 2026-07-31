@@ -118,7 +118,7 @@ class _TrafficGraphState extends State<TrafficGraph> {
           children: [
             // Header: Legend only
             Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 _buildLegendPill('Download', _formatSpeed(_currentDownload), downloadColor),
                 const SizedBox(width: 12),
