@@ -298,8 +298,8 @@ class _TrafficGraphState extends State<TrafficGraph> {
           ),
         ],
       ),
-      swapAnimationDuration: const Duration(milliseconds: 500),
-      swapAnimationCurve: Curves.easeInOut,
+      duration: const Duration(milliseconds: 500),
+      curve: Curves.easeInOut,
     );
   }
 }
