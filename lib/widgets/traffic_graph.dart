@@ -27,7 +27,6 @@ class _TrafficGraphState extends State<TrafficGraph> {
   
   double _currentUpload = 0;
   double _currentDownload = 0;
-  double _maxLimitMbps = 1.0; // Default max limit 1 Mbps
 
   // User requested colors
   final Color uploadColor = const Color(0xFF3B82F6); // Blue
@@ -86,12 +85,12 @@ class _TrafficGraphState extends State<TrafficGraph> {
         _error = null;
         _currentUpload = uploadMbps;
         _currentDownload = downloadMbps;
-        _maxLimitMbps = maxLimit;
         
         _timeCounter += 3;
         _dataPoints.add(TrafficDataPoint(_timeCounter, uploadMbps, downloadMbps));
         
-        if (_dataPoints.length > 20) {
+        // Keep last 30 data points exactly like webapp
+        if (_dataPoints.length > 30) {
           _dataPoints.removeAt(0);
         }
       });
@@ -168,28 +167,42 @@ class _TrafficGraphState extends State<TrafficGraph> {
   }
 
   Widget _buildChart() {
-    if (_dataPoints.isEmpty) {
-      return const Center(child: Text('Waiting for data...'));
+    // Webapp functionality: Wait for at least 2 data points
+    if (_dataPoints.length < 2) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const CircularProgressIndicator(strokeWidth: 2),
+            const SizedBox(height: 12),
+            Text(
+              'Establishing stream...',
+              style: TextStyle(
+                fontSize: 12,
+                color: Colors.grey.shade500,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      );
     }
 
     final double minX = _dataPoints.first.time;
     final double maxX = _dataPoints.last.time > minX + 60 ? _dataPoints.last.time : minX + 60;
     
     // Find the absolute highest value currently in the graph
-    double highestDataPoint = 0;
+    double highestDataPoint = 1.0; // minimum scale
     for (var point in _dataPoints) {
       if (point.upload > highestDataPoint) highestDataPoint = point.upload;
       if (point.download > highestDataPoint) highestDataPoint = point.download;
     }
 
-    // Y-axis max is the client's max bandwidth limit, OR the highest data point (whichever is larger)
-    // We add a tiny 5% padding to the top so lines don't hit the absolute roof
-    double effectiveMaxY = highestDataPoint > _maxLimitMbps ? highestDataPoint : _maxLimitMbps;
-    double maxY = effectiveMaxY * 1.05;
+    double maxY = highestDataPoint * 1.1; // 10% padding
 
     return LineChart(
       LineChartData(
-        clipData: const FlClipData.all(), // Prevents graph lines from drawing outside the container
+        clipData: const FlClipData.all(),
         minX: minX,
         maxX: maxX,
         minY: 0,
@@ -249,6 +262,7 @@ class _TrafficGraphState extends State<TrafficGraph> {
             spots: _dataPoints.map((p) => FlSpot(p.time, p.download)).toList(),
             isCurved: true,
             curveSmoothness: 0.35,
+            preventCurveOverShooting: true, // Stops the curve from dipping below 0
             color: downloadColor,
             barWidth: 2.5,
             isStrokeCapRound: true,
@@ -263,6 +277,7 @@ class _TrafficGraphState extends State<TrafficGraph> {
             spots: _dataPoints.map((p) => FlSpot(p.time, p.upload)).toList(),
             isCurved: true,
             curveSmoothness: 0.35,
+            preventCurveOverShooting: true, // Stops the curve from dipping below 0
             color: uploadColor,
             barWidth: 2.5,
             isStrokeCapRound: true,
