@@ -175,12 +175,21 @@ class _TrafficGraphState extends State<TrafficGraph> {
     final double minX = _dataPoints.first.time;
     final double maxX = _dataPoints.last.time > minX + 60 ? _dataPoints.last.time : minX + 60;
     
-    // Y-axis max is the client's max bandwidth limit
+    // Find the absolute highest value currently in the graph
+    double highestDataPoint = 0;
+    for (var point in _dataPoints) {
+      if (point.upload > highestDataPoint) highestDataPoint = point.upload;
+      if (point.download > highestDataPoint) highestDataPoint = point.download;
+    }
+
+    // Y-axis max is the client's max bandwidth limit, OR the highest data point (whichever is larger)
     // We add a tiny 5% padding to the top so lines don't hit the absolute roof
-    double maxY = _maxLimitMbps * 1.05;
+    double effectiveMaxY = highestDataPoint > _maxLimitMbps ? highestDataPoint : _maxLimitMbps;
+    double maxY = effectiveMaxY * 1.05;
 
     return LineChart(
       LineChartData(
+        clipData: const FlClipData.all(), // Prevents graph lines from drawing outside the container
         minX: minX,
         maxX: maxX,
         minY: 0,
