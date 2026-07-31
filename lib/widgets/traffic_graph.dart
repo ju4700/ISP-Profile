@@ -27,10 +27,11 @@ class _TrafficGraphState extends State<TrafficGraph> {
   
   double _currentUpload = 0;
   double _currentDownload = 0;
+  double _maxLimitMbps = 1.0; // Default max limit 1 Mbps
 
-  // Web app colors
-  final Color txColor = const Color(0xFF3B82F6); // Blue
-  final Color rxColor = const Color(0xFF10B981); // Green
+  // User requested colors
+  final Color uploadColor = const Color(0xFF3B82F6); // Blue
+  final Color downloadColor = const Color(0xFF10B981); // Green
 
   @override
   void initState() {
@@ -58,12 +59,34 @@ class _TrafficGraphState extends State<TrafficGraph> {
       // Convert to Mbps for display
       final uploadMbps = uploadBps / 1000000;
       final downloadMbps = downloadBps / 1000000;
+      
+      // Parse max limit (format: "upload/download" in bps, or just a number, or 0/0)
+      double maxLimit = 1.0;
+      if (response['data']['maxLimit'] != null) {
+        final limitParts = String(response['data']['maxLimit']).split('/');
+        if (limitParts.length == 2) {
+          // Extract just the numbers, handling potential 'M' or 'k' suffixes manually or just parsing the raw string if it's already bps
+          String rawDownloadLimit = limitParts[1].replaceAll(RegExp(r'[^0-9.]'), '');
+          double parsed = double.tryParse(rawDownloadLimit) ?? 1000000;
+          
+          // If the original string had 'M', it's already in Mbps. If it was just numbers, it's in bps.
+          if (limitParts[1].toUpperCase().contains('M')) {
+            maxLimit = parsed;
+          } else if (limitParts[1].toUpperCase().contains('K')) {
+            maxLimit = parsed / 1000;
+          } else {
+            maxLimit = parsed / 1000000; // Assume bps
+          }
+        }
+      }
+      if (maxLimit <= 0) maxLimit = 1.0;
 
       setState(() {
         _isLoading = false;
         _error = null;
         _currentUpload = uploadMbps;
         _currentDownload = downloadMbps;
+        _maxLimitMbps = maxLimit;
         
         _timeCounter += 3;
         _dataPoints.add(TrafficDataPoint(_timeCounter, uploadMbps, downloadMbps));
@@ -99,74 +122,17 @@ class _TrafficGraphState extends State<TrafficGraph> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Header: Title & Legend
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              runSpacing: 12,
+            // Header: Legend only
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                // Left side: Title and LIVE badge
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.show_chart, color: txColor, size: 20),
-                    const SizedBox(width: 8),
-                    Text(
-                      'LIVE BANDWIDTH',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.blueGrey.shade700,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: Colors.green.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: const BoxDecoration(
-                              color: Colors.green,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          const Text(
-                            'LIVE',
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.green,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                // Right side: Legend (Download/Upload)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _buildLegendPill('Download', _formatSpeed(_currentDownload), txColor),
-                    const SizedBox(width: 12),
-                    _buildLegendPill('Upload', _formatSpeed(_currentUpload), rxColor),
-                  ],
-                ),
+                _buildLegendPill('Download', _formatSpeed(_currentDownload), downloadColor),
+                const SizedBox(width: 12),
+                _buildLegendPill('Upload', _formatSpeed(_currentUpload), uploadColor),
               ],
             ),
             
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16.0),
-              child: Divider(height: 1, thickness: 1),
-            ),
+            const SizedBox(height: 16),
             
             // The Graph
             SizedBox(
@@ -214,13 +180,9 @@ class _TrafficGraphState extends State<TrafficGraph> {
     final double minX = _dataPoints.first.time;
     final double maxX = _dataPoints.last.time > minX + 60 ? _dataPoints.last.time : minX + 60;
     
-    double maxY = 1.0; // minimum scale
-    for (var p in _dataPoints) {
-      if (p.download > maxY) maxY = p.download;
-      if (p.upload > maxY) maxY = p.upload;
-    }
-    // Add small padding to top
-    maxY = maxY * 1.2;
+    // Y-axis max is the client's max bandwidth limit
+    // We add a tiny 5% padding to the top so lines don't hit the absolute roof
+    double maxY = _maxLimitMbps * 1.05;
 
     return LineChart(
       LineChartData(
@@ -274,27 +236,27 @@ class _TrafficGraphState extends State<TrafficGraph> {
         borderData: FlBorderData(show: false),
         lineTouchData: LineTouchData(enabled: false),
         lineBarsData: [
-          // TX Line (Download from client perspective)
+          // Download Line (Green)
           LineChartBarData(
             spots: _dataPoints.map((p) => FlSpot(p.time, p.download)).toList(),
             isCurved: true,
-            curveSmoothness: 0.35, // Smooth wave
-            color: txColor,
+            curveSmoothness: 0.35,
+            color: downloadColor,
             barWidth: 2.5,
             isStrokeCapRound: true,
             dotData: FlDotData(show: false),
-            belowBarData: BarAreaData(show: false), // No fill like webapp
+            belowBarData: BarAreaData(show: false),
           ),
-          // RX Line (Upload from client perspective)
+          // Upload Line (Blue)
           LineChartBarData(
             spots: _dataPoints.map((p) => FlSpot(p.time, p.upload)).toList(),
             isCurved: true,
-            curveSmoothness: 0.35, // Smooth wave
-            color: rxColor,
+            curveSmoothness: 0.35,
+            color: uploadColor,
             barWidth: 2.5,
             isStrokeCapRound: true,
             dotData: FlDotData(show: false),
-            belowBarData: BarAreaData(show: false), // No fill like webapp
+            belowBarData: BarAreaData(show: false),
           ),
         ],
       ),
