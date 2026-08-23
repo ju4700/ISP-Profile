@@ -14,6 +14,7 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   bool _isLoading = true;
   Map<String, dynamic>? _clientData;
+  Map<String, dynamic>? _sessionData;
   String? _error;
 
   @override
@@ -29,12 +30,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
     });
 
     final response = await ApiService.getMe();
+    final sessionResponse = await ApiService.getSessionStats();
     
     if (!mounted) return;
 
     if (response['success'] == true) {
       setState(() {
         _clientData = response['data']['client'];
+        if (sessionResponse['success'] == true) {
+          _sessionData = sessionResponse['data'];
+        }
         _isLoading = false;
       });
     } else {
@@ -43,6 +48,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _isLoading = false;
       });
     }
+  }
+
+  String _formatBytesToMB(dynamic bytes) {
+    if (bytes == null) return '0.00 MB';
+    double val = bytes is num ? bytes.toDouble() : double.tryParse(bytes.toString()) ?? 0.0;
+    return '${(val / (1024 * 1024)).toStringAsFixed(2)} MB';
   }
 
   Future<void> _handleLogout() async {
@@ -283,6 +294,36 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                   
                   const SizedBox(height: 24),
+                  
+                  if (_sessionData != null) ...[
+                    Text(
+                      'Live Session Stats',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 12),
+                    _buildStatCard(
+                      'Uptime',
+                      _sessionData!['uptime']?.toString() ?? 'N/A',
+                      Icons.timer,
+                      Colors.teal,
+                    ),
+                    const SizedBox(height: 8),
+                    _buildStatCard(
+                      'Total Downloaded',
+                      _formatBytesToMB(_sessionData!['downloadBytes']),
+                      Icons.download,
+                      Colors.blue,
+                    ),
+                    const SizedBox(height: 8),
+                    _buildStatCard(
+                      'Total Uploaded',
+                      _formatBytesToMB(_sessionData!['uploadBytes']),
+                      Icons.upload,
+                      Colors.green,
+                    ),
+                    const SizedBox(height: 24),
+                  ],
+                  
                   const TrafficGraph(),
                   
                   const SizedBox(height: 32),

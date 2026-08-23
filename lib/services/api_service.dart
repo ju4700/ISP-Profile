@@ -82,6 +82,32 @@ class ApiService {
     }
   }
 
+  static Future<Map<String, dynamic>> getSessionStats() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('client_token');
+      
+      if (token == null) return {'success': false, 'message': 'Not logged in'};
+
+      final response = await http.get(
+        Uri.parse('$baseUrl/session'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      final data = jsonDecode(response.body);
+      
+      if (response.statusCode == 200 && data['success'] == true) {
+        return {'success': true, 'data': data['data']};
+      }
+      return {'success': false, 'message': data['message'] ?? 'Failed to fetch data'};
+    } catch (e) {
+      return {'success': false, 'message': 'Network error occurred'};
+    }
+  }
+
   static Future<void> logout() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('client_token');
