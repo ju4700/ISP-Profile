@@ -3,9 +3,11 @@ import 'theme/app_theme.dart';
 import 'screens/login_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'services/api_service.dart';
+import 'config/app_config.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await AppConfig.init();
   runApp(const ClientApp());
 }
 
@@ -15,7 +17,7 @@ class ClientApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Client Portal',
+      title: 'StreamNet Client Portal',
       theme: AppTheme.lightTheme,
       debugShowCheckedModeBanner: false,
       home: const InitialAuthCheck(),
@@ -38,7 +40,6 @@ class _InitialAuthCheckState extends State<InitialAuthCheck> {
   }
 
   Future<void> _checkAuth() async {
-    // Small delay for splash effect
     await Future.delayed(const Duration(milliseconds: 500));
     
     final isLoggedIn = await ApiService.isLoggedIn();

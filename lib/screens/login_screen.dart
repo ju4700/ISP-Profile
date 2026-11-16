@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
 import 'dashboard_screen.dart';
@@ -15,6 +16,34 @@ class _LoginScreenState extends State<LoginScreen> {
   final _clientIdController = TextEditingController();
   final _mobileController = TextEditingController();
   bool _isLoading = false;
+  String _companyName = 'StreamNet';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedData();
+  }
+
+  Future<void> _loadSavedData() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedId = prefs.getString('saved_client_id');
+    final cachedName = prefs.getString('cached_company_name');
+    if (mounted) {
+      setState(() {
+        if (savedId != null) _clientIdController.text = savedId;
+        if (cachedName != null && cachedName.trim().isNotEmpty) {
+          _companyName = cachedName.trim();
+        }
+      });
+    }
+    // Also fetch fresh branding in background
+    final freshName = await ApiService.fetchBrandingCompanyName();
+    if (freshName != null && mounted) {
+      setState(() {
+        _companyName = freshName;
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -35,17 +64,17 @@ class _LoginScreenState extends State<LoginScreen> {
       _mobileController.text.trim(),
     );
 
+    if (!mounted) return;
+
     setState(() {
       _isLoading = false;
     });
 
     if (response['success'] == true) {
-      if (!mounted) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => const DashboardScreen()),
       );
     } else {
-      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(response['message'] ?? 'Login failed'),
@@ -62,8 +91,10 @@ class _LoginScreenState extends State<LoginScreen> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 400),
+            constraints: const BoxConstraints(maxWidth: 420),
             child: Card(
+              elevation: 3,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
               child: Padding(
                 padding: const EdgeInsets.all(32.0),
                 child: Form(
@@ -76,26 +107,29 @@ class _LoginScreenState extends State<LoginScreen> {
                         'assets/logo.png',
                         height: 64,
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 20),
                       Text(
-                        'Client Portal',
+                        '$_companyName Portal',
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                              fontSize: 28,
+                              fontSize: 26,
+                              fontWeight: FontWeight.bold,
                             ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 6),
                       Text(
-                        'Login to manage your account',
+                        'Sign in to manage broadband & pay bills',
                         textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodyMedium,
+                        style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
                       ),
-                      const SizedBox(height: 32),
+                      const SizedBox(height: 28),
                       TextFormField(
                         controller: _clientIdController,
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           labelText: 'Client ID',
-                          prefixIcon: Icon(Icons.person_outline),
+                          hintText: 'e.g. 1024 or LP1001',
+                          prefixIcon: const Icon(Icons.person_outline),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
@@ -107,22 +141,29 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 16),
                       TextFormField(
                         controller: _mobileController,
-                        decoration: const InputDecoration(
-                          labelText: 'Phone Number',
-                          prefixIcon: Icon(Icons.phone_outlined),
+                        decoration: InputDecoration(
+                          labelText: 'Registered Mobile Number',
+                          hintText: '01XXXXXXXXX',
+                          prefixIcon: const Icon(Icons.phone_outlined),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                         ),
                         keyboardType: TextInputType.phone,
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'Please enter your Phone Number';
+                            return 'Please enter your Mobile Number';
                           }
                           return null;
                         },
                       ),
-                      const SizedBox(height: 32),
+                      const SizedBox(height: 28),
                       SizedBox(
-                        height: 54,
+                        height: 52,
                         child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppTheme.primaryColor,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
                           onPressed: _isLoading ? null : _handleLogin,
                           child: _isLoading
                               ? const SizedBox(
@@ -133,7 +174,10 @@ class _LoginScreenState extends State<LoginScreen> {
                                     strokeWidth: 2,
                                   ),
                                 )
-                              : const Text('Sign In'),
+                              : const Text(
+                                  'Sign In',
+                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                ),
                         ),
                       ),
                     ],

@@ -22,7 +22,6 @@ class _TrafficGraphState extends State<TrafficGraph> {
   final List<TrafficDataPoint> _dataPoints = [];
   Timer? _timer;
   double _timeCounter = 0;
-  bool _isLoading = true;
   String? _error;
   
   double _currentUpload = 0;
@@ -81,7 +80,6 @@ class _TrafficGraphState extends State<TrafficGraph> {
       if (maxLimit <= 0) maxLimit = 1.0;
 
       setState(() {
-        _isLoading = false;
         _error = null;
         _currentUpload = uploadMbps;
         _currentDownload = downloadMbps;
